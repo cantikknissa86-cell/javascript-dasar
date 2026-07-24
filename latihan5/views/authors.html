@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Penulis</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+    h1 { color: #333; }
+    a { display: inline-block; margin-bottom: 15px; color: #008CBA; text-decoration: none; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; background-color: #fff; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background-color: #008CBA; color: white; }
+    tr:nth-child(even) { background-color: #f2f2f2; }
+  </style>
+</head>
+<body>
+
+  <a href="/">&larr; Kembali ke Beranda</a>
+  <h1>Daftar Penulis (Authors)</h1>
+  <p id="loading">Memuat data penulis...</p>
+
+  <table id="authorsTable" style="display: none;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nama Penulis</th>
+        <th>Asal Negara</th>
+        <th>Total Buku</th>
+      </tr>
+    </thead>
+    <tbody id="authorsList"></tbody>
+  </table>
+
+  <script>
+    fetch('/api/data/authors')
+      .then(res => {
+        if (!res.ok) throw new Error('Gagal memuat API');
+        return res.json();
+      })
+      .then(data => {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('authorsTable').style.display = 'table';
+        
+        const authorsList = document.getElementById('authorsList');
+        authorsList.innerHTML = '';
+
+        data.forEach(author => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${author.id}</td>
+            <td>${author.name}</td>
+            <td>${author.country}</td>
+            <td>${author.totalBooks}</td>
+          `;
+          authorsList.appendChild(row);
+        });
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById('loading').textContent = 'Gagal memuat data penulis.';
+      });
+  </script>
+
+</body>
+</html>

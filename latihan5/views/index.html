@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda - Aplikasi Perpustakaan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background-color: #f4f4f9;
+    }
+    .card {
+      display: inline-block;
+      background: white;
+      padding: 20px 40px;
+      margin: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-decoration: none;
+      color: #333;
+      font-size: 18px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .card:hover {
+      background-color: #4CAF50;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Selamat Datang di Aplikasi Perpustakaan</h1>
+  <p>Pilih menu di bawah ini untuk melihat data:</p>
+
+  <div>
+    <a href="/api/books" class="card">📖 Lihat Daftar Buku</a>
+    <a href="/api/authors" class="card">✍️ Lihat Daftar Penulis</a>
+  </div>
+
+</body>
+</html>
