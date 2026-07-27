@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Buku</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+    h1 { color: #333; }
+    a { display: inline-block; margin-bottom: 15px; color: #4CAF50; text-decoration: none; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; background-color: #fff; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background-color: #4CAF50; color: white; }
+    tr:nth-child(even) { background-color: #f2f2f2; }
+  </style>
+</head>
+<body>
+
+  <a href="/">&larr; Kembali ke Beranda</a>
+  <h1>Daftar Buku</h1>
+  <p id="loading">Memuat data buku...</p>
+
+  <table id="booksTable" style="display: none;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Judul Buku</th>
+        <th>Penulis</th>
+        <th>Tahun Terbit</th>
+      </tr>
+    </thead>
+    <tbody id="booksList"></tbody>
+  </table>
+
+  <script>
+    fetch('/api/data/books')
+      .then(res => {
+        if (!res.ok) throw new Error('Gagal memuat API');
+        return res.json();
+      })
+      .then(data => {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('booksTable').style.display = 'table';
+        
+        const booksList = document.getElementById('booksList');
+        booksList.innerHTML = '';
+
+        data.forEach(book => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${book.id}</td>
+            <td>${book.title}</td>
+            <td>${book.author}</td>
+            <td>${book.year}</td>
+          `;
+          booksList.appendChild(row);
+        });
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById('loading').textContent = 'Gagal memuat data buku.';
+      });
+  </script>
+
+</body>
+</html>
