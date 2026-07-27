@@ -1,158 +1,100 @@
 const express = require('express');
-const jwt = require('jsonwebtoken'); // Import library JWT
+const jwt = require('jsonwebtoken');
+const path = require('path');
 
 const app = express();
+const PORT = 3000;
+const JWT_SECRET = 'secret_key_kalkulator_suhu';
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Secret key & Hardcoded user (Lengkap dengan userId dan role)
-const JWT_SECRET = 'secretkey_bebas_diisi_apa_saja';
-const DUMMY_USER = {
-  userId: 101,
-  username: 'admin',
-  password: 'password123',
-  role: 'developer'
-};
+// --- ROUTING HALAMAN ---
 
-// Middleware: Memeriksa keberadaan dan kevalidan token JWT
-function authenticateToken(req, res, next) {
+// 1. Redirect halaman utama (/) ke /login
+app.get('/', (req, res) => {
+  res.redirect('/login');
+});
+
+// 2. Route /login -> menyajikan public/login.html
+app.get('/login', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
+
+// 3. Route /konversi-suhu -> menyajikan public/konversi.html
+app.get('/konversi-suhu', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'konversi.html'));
+});
+
+// --- API ENDPOINTS ---
+
+// API Login
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body;
+
+  if (username === 'admin' && password === 'password123') {
+    const token = jwt.sign({ username, role: 'admin' }, JWT_SECRET, { expiresIn: '1h' });
+    return res.json({ message: 'Login berhasil!', token });
+  }
+
+  return res.status(401).json({ message: 'Username atau password salah!' });
+});
+
+// Middleware Verifikasi JWT
+const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1]; // Format: Bearer <TOKEN>
+  const token = authHeader && authHeader.split(' ')[1];
 
   if (!token) {
-    return res.status(401).json({
-      status: 'error',
-      message: 'Akses ditolak. Token JWT tidak ditemukan.'
-    });
+    return res.status(401).json({ message: 'Akses ditolak! Token tidak ditemukan.' });
   }
 
   jwt.verify(token, JWT_SECRET, (err, user) => {
     if (err) {
-      return res.status(403).json({
-        status: 'error',
-        message: 'Token tidak valid atau sudah kedaluwarsa.'
-      });
+      return res.status(403).json({ message: 'Token kadaluwarsa atau tidak valid!' });
     }
     req.user = user;
     next();
   });
-}
+};
 
-// Endpoint Login: Menerima username & password, lalu generate JWT
-app.post('/api/login', (req, res) => {
-  const { username, password } = req.body;
+// API Konversi Suhu (Terlindungi JWT)
+app.post('/api/konversi', authenticateToken, (req, res) => {
+  const { nilai, dari, ke } = req.body;
+  let suhuAwal = parseFloat(nilai);
 
-  // Validasi Kredensial Hardcoded
-  if (username === DUMMY_USER.username && password === DUMMY_USER.password) {
-    // Menyertakan informasi penting dalam payload (userId & role)
-    const payload = {
-      userId: DUMMY_USER.userId,
-      username: DUMMY_USER.username,
-      role: DUMMY_USER.role
-    };
-
-    // Generate Token
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
-
-    // Kirim token kembali ke klien
-    return res.json({
-      status: 'success',
-      message: 'Login berhasil!',
-      data: {
-        token: token
-      }
-    });
+  if (isNaN(suhuAwal)) {
+    return res.status(400).json({ message: 'Nilai suhu awal harus berupa angka!' });
   }
 
-  return res.status(401).json({
-    status: 'error',
-    message: 'Username atau password salah.'
+  // Konversi dari unit awal ke Celsius
+  let celsius;
+  switch (dari) {
+    case 'C': celsius = suhuAwal; break;
+    case 'F': celsius = (suhuAwal - 32) * (5 / 9); break;
+    case 'K': celsius = suhuAwal - 273.15; break;
+    case 'R': celsius = suhuAwal * (5 / 4); break;
+    default: celsius = suhuAwal;
+  }
+
+  // Konversi dari Celsius ke unit tujuan
+  let hasil;
+  switch (ke) {
+    case 'C': hasil = celsius; break;
+    case 'F': hasil = (celsius * 9 / 5) + 32; break;
+    case 'K': hasil = celsius + 273.15; break;
+    case 'R': hasil = celsius * (4 / 5); break;
+    default: hasil = celsius;
+  }
+
+  res.json({
+    suhuAwal,
+    dari,
+    ke,
+    hasil: hasil.toFixed(2)
   });
 });
 
-// Helper: Konversi dari satuan apa saja ke Celsius
-function toCelsius(value, unit) {
-  switch (unit.toLowerCase()) {
-    case 'celsius':
-    case 'c':
-      return value;
-    case 'fahrenheit':
-    case 'f':
-      return (value - 32) * (5 / 9);
-    case 'reamur':
-    case 'r':
-      return value * (5 / 4);
-    case 'kelvin':
-    case 'k':
-      return value - 273.15;
-    default:
-      return null;
-  }
-}
-
-// Helper: Konversi dari Celsius ke satuan tujuan
-function fromCelsius(celsiusValue, unit) {
-  switch (unit.toLowerCase()) {
-    case 'celsius':
-    case 'c':
-      return celsiusValue;
-    case 'fahrenheit':
-    case 'f':
-      return (celsiusValue * (9 / 5)) + 32;
-    case 'reamur':
-    case 'r':
-      return celsiusValue * (4 / 5);
-    case 'kelvin':
-    case 'k':
-      return celsiusValue + 273.15;
-    default:
-      return null;
-  }
-}
-
-// Endpoint Dinamis
-app.post('/api/convert-temperature', authenticateToken, (req, res) => {
-  const { value, from, to } = req.body;
-
-  // 1. Validasi Angka (termasuk jika user kirim "12" string atau "Acelcius" yang tidak valid)
-  const numericValue = Number(value);
-  
-  if (value === undefined || value === null || isNaN(numericValue) || typeof value === 'boolean') {
-    return res.status(400).json({
-      status: 'error',
-      message: 'Nilai suhu tidak valid. Haruskah berupa angka (contoh: 12 atau "12").'
-    });
-  }
-
-  // 2. Validasi Satuan
-  const celsiusValue = toCelsius(numericValue, from);
-  if (celsiusValue === null) {
-    return res.status(400).json({
-      status: 'error',
-      message: `Satuan awal '${from}' tidak dikenal. Gunakan: C, F, R, atau K.`
-    });
-  }
-
-  const resultValue = fromCelsius(celsiusValue, to);
-  if (resultValue === null) {
-    return res.status(400).json({
-      status: 'error',
-      message: `Satuan tujuan '${to}' tidak dikenal. Gunakan: C, F, R, atau K.`
-    });
-  }
-
-  // 3. Response Berhasil
-  return res.json({
-    status: 'success',
-    data: {
-      input_value: numericValue,
-      from_unit: from.toUpperCase(),
-      to_unit: to.toUpperCase(),
-      result: Number(resultValue.toFixed(2)) // Pembulatan 2 desimal
-    }
-  });
-});
-
-app.listen(3000, () => {
-  console.log('Server berjalan di http://localhost:3000');
+app.listen(PORT, () => {
+  console.log(`Server berjalan di http://localhost:${PORT}`);
 });

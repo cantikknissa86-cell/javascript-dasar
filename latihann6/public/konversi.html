@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Aplikasi Suhu & JWT</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f3f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    
+    /* Garis atas kartu & warna aksen biru (#0d6efd) */
+    .card { background: white; padding: 30px; border-radius: 12px; width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 5px solid #0d6efd; }
+    
+    h2 { text-align: center; font-size: 22px; margin-top: 0; margin-bottom: 25px; color: #111; }
+    label { display: block; margin-top: 15px; font-weight: 600; font-size: 14px; color: #222; }
+    input, select { width: 100%; padding: 12px; margin-top: 8px; border: 1px solid #e1e1e1; background-color: #f8f9fa; border-radius: 6px; box-sizing: border-box; font-size: 14px; outline: none; }
+    
+    input:focus, select:focus { border-color: #0d6efd; background-color: #fff; }
+    
+    button.btn-submit { width: 100%; padding: 12px; background-color: #0d6efd; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 15px; margin-top: 25px; cursor: pointer; }
+    button.btn-submit:hover { background-color: #0b5ed7; }
+    
+    .result-box { margin-top: 20px; padding: 12px; background: #e7f1ff; border-left: 4px solid #0d6efd; border-radius: 4px; font-weight: bold; text-align: center; color: #0a58ca; display: none; }
+    
+    /* Tombol Logout di bagian paling bawah */
+    .logout-btn { width: 100%; background: #dc3545; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; margin-top: 15px; }
+    .logout-btn:hover { background: #c82333; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Kalkulator Suhu</h2>
+
+    <form id="suhuForm">
+      <label for="suhuAwal">Suhu Awal:</label>
+      <input type="number" step="any" id="suhuAwal" placeholder="Contoh: 12" required>
+
+      <label for="dariUnit">Dari Unit:</label>
+      <select id="dariUnit">
+        <option value="C">Celcius (C)</option>
+        <option value="F">Fahrenheit (F)</option>
+        <option value="K">Kelvin (K)</option>
+        <option value="R">Reamur (R)</option>
+      </select>
+
+      <label for="keUnit">Ke Unit:</label>
+      <select id="keUnit">
+        <option value="F">Fahrenheit (F)</option>
+        <option value="C">Celcius (C)</option>
+        <option value="K">Kelvin (K)</option>
+        <option value="R">Reamur (R)</option>
+      </select>
+
+      <button type="submit" class="btn-submit">Konversi Sekarang!</button>
+    </form>
+
+    <div id="resultBox" class="result-box"></div>
+
+    <!-- Tombol Logout -->
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </div>
+
+  <script>
+    // Cek token, jika tidak ada kembalikan ke /login
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+      alert('Kamu harus login terlebih dahulu!');
+      window.location.href = '/login';
+    }
+
+    // Event Submit Form Konversi
+    document.getElementById('suhuForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nilai = document.getElementById('suhuAwal').value;
+      const dari = document.getElementById('dariUnit').value;
+      const ke = document.getElementById('keUnit').value;
+      const resultBox = document.getElementById('resultBox');
+
+      try {
+        const response = await fetch('/api/konversi', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ nilai, dari, ke })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          resultBox.style.display = 'block';
+          resultBox.innerText = `Hasil: ${data.suhuAwal} °${data.dari} = ${data.hasil} °${data.ke}`;
+        } else {
+          alert(data.message);
+          localStorage.removeItem('jwtToken');
+          window.location.href = '/login';
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan koneksi!');
+      }
+    });
+
+    // Event Klik Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('jwtToken');
+      window.location.href = '/login';
+    });
+  </script>
+</body>
+</html>
