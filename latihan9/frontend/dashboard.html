@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Buku</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="header">
+    <h2>Dashboard Katalogue Buku</h2>
+    <div class="header-right">
+      <span id="welcomeUser" class="welcome-badge">Loading...</span>
+      <button id="logoutBtn" class="btn-logout">Logout</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <p>Total Buku</p>
+      <h3 id="statsBooks">0</h3>
+    </div>
+    <div class="stat-card">
+      <p>Total Penulis</p>
+      <h3 id="statsAuthors">0</h3>
+    </div>
+  </div>
+
+  <div id="toastMessage" class="toast"></div>
+
+  <hr>
+
+  <div class="content-row">
+  <div class="card-form">
+    <h3>Tambah Buku Baru</h3>
+    <div id="formMessage" class="error"></div>
+    <form id="bookForm">
+      <div class="form-group">
+        <label for="bookTitle">Judul Buku:</label>
+        <input type="text" id="bookTitle" placeholder="Masukkan judul buku" required>
+      </div>
+      <div class="form-group">
+        <label for="bookAuthor">Nama Penulis:</label>
+        <input type="text" id="bookAuthor" placeholder="Masukkan nama penulis" required>
+      </div>
+      <div class="form-group">
+        <label for="bookCategory">Kategori Buku:</label>
+        <input type="text" id="bookCategory" placeholder="Masukkan kategori buku" required>
+      </div>
+      <button type="submit" class="btn-add">Tambah Buku</button>
+    </form>
+  </div>
+
+  <div id="editFormContainer" class="card-edit" style="display:none; margin-top: 24px;">
+    <h3>Edit Buku</h3>
+    <div id="editMessage" class="error"></div>
+    <form id="editBookForm">
+      <input type="hidden" id="editBookId">
+      <div class="form-group">
+        <label for="editBookTitle">Judul Buku:</label>
+        <input type="text" id="editBookTitle" placeholder="Ubah judul buku" required>
+      </div>
+      <div class="form-group">
+        <label for="editBookAuthor">Nama Penulis:</label>
+        <input type="text" id="editBookAuthor" placeholder="Ubah nama penulis" required>
+      </div>
+      <div class="form-group">
+        <label for="editBookCategory">Kategori Buku:</label>
+        <input type="text" id="editBookCategory" placeholder="Ubah kategori buku" required>
+      </div>
+      <button type="submit" class="btn-add">Simpan Perubahan</button>
+      <button type="button" id="cancelEdit" class="btn-small">Batal</button>
+    </form>
+  </div>
+
+  <div class="card-authors">
+    <div class="card-list">
+      <h3>Daftar Penulis</h3>
+      <ul id="authorList">
+        <li>Memuat daftar penulis...</li>
+      </ul>
+    </div>
+    <div class="card-list category-card">
+      <h3>Daftar Kategori</h3>
+      <ul id="categoryList">
+        <li>Memuat daftar kategori...</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+<hr>
+
+<div class="filter-bar">
+  <label for="categoryFilter">Filter Kategori:</label>
+  <select id="categoryFilter" class="select-filter"></select>
+</div>
+
+<h3>Daftar Buku & Author</h3>
+<table>
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Judul Buku</th>
+      <th>Penulis / Author</th>
+      <th>Kategori</th>
+      <th>Aksi</th>
+    </tr>
+    </thead>
+    <tbody id="bookList">
+      <tr><td colspan="5">Memuat data...</td></tr>
+    </tbody>
+  </table>
+
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

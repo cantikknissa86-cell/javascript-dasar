@@ -1,0 +1,6 @@
+node_modules/
+.vscode/
+.env
+backend/node_modules/
+backend/.env
+frontend/.DS_Store

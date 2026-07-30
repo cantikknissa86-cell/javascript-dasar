@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <!-- jQuery CDN -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', Arial, sans-serif;
+      background: linear-gradient(180deg, #e2efff 0%, #f8fafc 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      color: var(--text);
+    }
+
+    .card {
+      width: min(420px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+      padding: 32px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+
+    .card p {
+      margin-top: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12);
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 18px;
+      margin-top: 4px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: filter 0.2s ease;
+    }
+
+    button:hover {
+      filter: brightness(0.95);
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Login User</h2>
+  <div id="alertMessage" class="error"></div>
+  
+  <form id="loginForm">
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <input type="email" id="email" placeholder="contoh@domain.com" required>
+      <div id="emailError" class="error"></div>
+    </div>
+    
+    <div class="form-group">
+      <label for="password">Password:</label>
+      <input type="password" id="password" placeholder="Minimal 8 karakter" required>
+      <div id="passwordError" class="error"></div>
+    </div>
+
+    <button type="submit">Masuk</button>
+  </form>
+</div>
+
+<script>
+$(document).ready(function() {
+  // Jika sudah ada token, langsung arahkan ke dashboard
+  if (localStorage.getItem('token')) {
+    window.location.href = 'dashboard.html';
+  }
+
+  $('#loginForm').on('submit', function(e) {
+    e.preventDefault();
+    $('.error').text('');
+
+    const email = $('#email').val().trim();
+    const password = $('#password').val();
+    let isValid = true;
+
+    // Validasi Frontend 1: Format Email
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      $('#emailError').text('Format email tidak sesuai.');
+      isValid = false;
+    }
+
+    // Validasi Frontend 2: Password Minimal 8 Karakter
+    if (password.length < 8) {
+      $('#passwordError').text('Password minimal 8 karakter.');
+      isValid = false;
+    }
+
+    if (!isValid) return;
+
+    // AJAX ke Backend Express
+    $.ajax({
+      url: 'http://localhost:3000/api/auth/login',
+      type: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({ email: email, password: password }),
+      success: function(response) {
+        // Simpan JWT di LocalStorage
+        localStorage.setItem('token', response.token);
+        window.location.href = 'dashboard.html';
+      },
+      error: function(xhr) {
+        const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Login gagal!';
+        $('#alertMessage').text(msg);
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>
